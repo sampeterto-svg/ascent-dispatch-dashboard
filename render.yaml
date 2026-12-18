@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: ascent-dispatch-dashboard
+    runtime: node
+    plan: starter
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: NODE_ENV
+        value: production
+    disk:
+      name: ascent-data
+      mountPath: /data
+      sizeGB: 1
