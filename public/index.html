@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ascent Dispatch Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">A</div>
+    <div>
+      <h1>Ascent Dispatch</h1>
+      <p class="sub" id="sheetLabel">FMCSA Carriers</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span id="schedulePill" class="top-pill">Auto: off</span>
+    <button id="btnSettings" class="btn ghost" type="button">Settings</button>
+    <button id="btnSendAll" class="btn primary" type="button" disabled>Send Daily Now</button>
+  </div>
+</header>
+
+<main>
+  <div id="banner" class="banner hidden"></div>
+
+  <section id="setupCard" class="card setup hidden"></section>
+
+  <section class="stats">
+    <div class="stat">
+      <span class="stat-label">Pending leads</span>
+      <span class="stat-num" id="statPending">—</span>
+      <span class="stat-sub" id="statPendingSub">email ke saath</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Sent today</span>
+      <span class="stat-num" id="statSentToday">—</span>
+      <span class="stat-sub" id="statSentTodaySub">aaj</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Sent total</span>
+      <span class="stat-num" id="statSentTotal">—</span>
+      <span class="stat-sub" id="statSentTotalSub">ab tak</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Errors</span>
+      <span class="stat-num" id="statErrors">—</span>
+      <span class="stat-sub" id="statErrorsSub">retry kar sakte hain</span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card accounts-card">
+      <div class="card-head">
+        <h2>Gmail Accounts</h2>
+        <button id="btnAddAccount" class="btn primary small" type="button" disabled>+ Add Gmail Account</button>
+      </div>
+      <div id="accountsList" class="accounts-list"></div>
+    </section>
+
+    <section class="card job-card">
+      <div class="card-head">
+        <h2>Send Activity</h2>
+        <span id="jobBadge" class="badge grey">Idle</span>
+      </div>
+      <div id="jobBody" class="job-body"></div>
+    </section>
+  </div>
+
+  <section class="card rows-card">
+    <div class="card-head wrap">
+      <h2>Sheet Leads</h2>
+      <div class="row-tools">
+        <input id="search" type="search" placeholder="Search name, DOT, email...">
+        <select id="filter">
+          <option value="pending">Pending</option>
+          <option value="all">All rows</option>
+          <option value="sent">Sent</option>
+          <option value="today">Sent today</option>
+          <option value="error">Errors</option>
+          <option value="noemail">No email</option>
+        </select>
+        <button id="btnRefresh" class="btn small ghost" type="button">Refresh</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Legal Name</th>
+            <th>DOT</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Sender</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rowsBody">
+          <tr><td colspan="8" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button id="btnPrev" class="btn small ghost" type="button">Prev</button>
+      <span id="pagerInfo" class="muted">—</span>
+      <button id="btnNext" class="btn small ghost" type="button">Next</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="accountModal" class="modal small">
+  <form id="accountForm" method="dialog">
+    <div class="modal-head">
+      <h2>Add Gmail Account</h2>
+      <button type="button" class="icon-btn" id="btnCloseAccount" aria-label="Close">✕</button>
+    </div>
+    <p class="muted">Gmail par 2-Step Verification on karein, phir <b>myaccount.google.com/apppasswords</b> se 16-digit app password banayein. Dashboard password wapas nahi dikhega.</p>
+    <label>Gmail address
+      <input type="text" id="accEmail" autocomplete="off" placeholder="you@gmail.com">
+    </label>
+    <label>App password
+      <input type="password" id="accPassword" autocomplete="new-password" placeholder="16-digit app password">
+    </label>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="btnCancelAccount">Cancel</button>
+      <button type="submit" class="btn primary" id="btnSaveAccount">Save &amp; Test</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="settingsModal" class="modal">
+  <form id="settingsForm" method="dialog">
+    <div class="modal-head">
+      <h2>Settings</h2>
+      <button type="button" id="btnCloseSettings" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+
+    <div class="form-section">
+      <h3>Google Sheet access (Service Account)</h3>
+      <p class="muted">Google Cloud → Service account banayein → JSON key download karein. Us service account ke email ko Sheet me <b>Editor</b> share karein. Phir JSON yahan paste/upload karein.</p>
+      <p id="saStatus" class="muted"></p>
+      <label>Service Account JSON file
+        <input type="file" id="saFile" accept=".json,application/json">
+      </label>
+      <label>Ya JSON yahan paste karein
+        <textarea id="setServiceAccountJson" rows="4" placeholder='{"type":"service_account", ...}'></textarea>
+      </label>
+      <div class="inline-actions">
+        <button type="button" class="btn small primary" id="btnSaveServiceAccount">Save Service Account</button>
+        <button type="button" class="btn small danger" id="btnRemoveServiceAccount">Remove</button>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Sheet</h3>
+      <label>Google Sheet ID
+        <input type="text" id="setSheetId" autocomplete="off">
+      </label>
+      <label>Tab name
+        <input type="text" id="setTabName" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="form-section">
+      <h3>Sending</h3>
+      <div class="form-row">
+        <label>Daily limit per account
+          <input type="number" id="setDefaultLimit" min="1" max="500">
+        </label>
+        <label>Auto send time
+          <input type="time" id="setScheduleTime">
+        </label>
+      </div>
+      <label>Time zone
+        <input type="text" id="setTimezone" placeholder="Asia/Kolkata">
+      </label>
+      <label class="check-line">
+        <input type="checkbox" id="setScheduleEnabled">
+        Daily auto send on (server chalte rehna chahiye)
+      </label>
+    </div>
+
+    <div class="modal-foot">
+      <button type="button" id="btnCancelSettings" class="btn">Cancel</button>
+      <button type="submit" id="btnSaveSettings" class="btn primary">Save Settings</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>
