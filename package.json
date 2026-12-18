@@ -1,0 +1,9 @@
+{
+  "name": "ascent-dispatch-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ascent Transport Solutions dispatch cold mail dashboard (Google Sheet + multiple Gmail accounts)",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
