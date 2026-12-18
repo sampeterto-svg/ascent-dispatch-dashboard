@@ -447,7 +447,7 @@ $('accountsList').addEventListener('click', async (e) => {
     } else if (removeEmail) {
       if (!confirm(`${removeEmail} remove karein? Is account ke pending rows unassigned ho jayenge.`)) return;
       const r = await api('/api/accounts/remove', { method: 'POST', body: { email: removeEmail } });
-      showBanner(`Account remove ho gaya. ${r.claimed ? r.claimed : r.released} pending rows unassigned hue.`, 'success');
+      showBanner(`Account remove ho gaya. ${r.released} pending rows unassigned hue.`, 'success');
       await refreshAll();
     }
   } catch (err) {
